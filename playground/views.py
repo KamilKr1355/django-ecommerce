@@ -1,12 +1,14 @@
 from django.shortcuts import render
+from django.db.models import DecimalField, Value, F, Func, Count, ExpressionWrapper
+from django.db.models.functions import Concat
 from django.http import HttpResponse
-
-def calculate():
-    x = 1
-    y = 2
-    return x
-
+from django.core.exceptions import ObjectDoesNotExist
+from store.models import Product, OrderItem, Order, Customer
 
 def say_hello(request):
-    x = calculate()
-    return render(request, 'hello.html', {'name': 'Kamil'})
+    discounted = ExpressionWrapper(F('unit_price') * 0.8, output_field=DecimalField())
+    result = Product.objects.annotate(
+        discounted_price=discounted
+    )
+    
+    return render(request, 'hello.html', {'name': 'Kamil', 'products': list(result)})
