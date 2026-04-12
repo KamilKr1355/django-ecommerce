@@ -6,5 +6,7 @@ from tags.models import TaggedItem
 
 def say_hello(request):
     result = Product.objects.raw('SELECT * FROM store_product')
-        
+    
+    with connection.cursor() as cursor:
+        cursor.execute("")
     return render(request, 'hello.html', {'name': 'Kamil', 'products': list(result)})
