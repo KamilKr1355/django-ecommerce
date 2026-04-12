@@ -1,14 +1,10 @@
 from django.shortcuts import render
-from django.db.models import DecimalField, Value, F, Func, Count, ExpressionWrapper
-from django.db.models.functions import Concat
-from django.http import HttpResponse
-from django.core.exceptions import ObjectDoesNotExist
-from store.models import Product, OrderItem, Order, Customer
+from django.db import transaction, connection
+from django.contrib.contenttypes.models import ContentType
+from store.models import Product, Collection, Order, OrderItem
+from tags.models import TaggedItem
 
 def say_hello(request):
-    discounted = ExpressionWrapper(F('unit_price') * 0.8, output_field=DecimalField())
-    result = Product.objects.annotate(
-        discounted_price=discounted
-    )
-    
+    result = Product.objects.raw('SELECT * FROM store_product')
+        
     return render(request, 'hello.html', {'name': 'Kamil', 'products': list(result)})
